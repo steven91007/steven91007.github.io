@@ -18,10 +18,10 @@ const side = [
   <p class="lead">Production systems at Delta Electronics, described at the level that can be shared publicly — no internal code or data.
      Side projects come with source code and a live demo.</p>
 
-  <h2>Side projects</h2>
+  <h2 class="sign-h">Side projects</h2>
   <div class="cards">
     {side.map((p) => (
-      <a class="card side" href={p.href}>
+      <a class="card ticket-card side" href={p.href}>
         <span class="live mono">● live demo</span>
         <h3>{p.title}</h3><p>{p.summary}</p>
         <div class="built"><span class="built-h mono">built with</span>{p.tags.map((t) => <TechTag name={t} size="chip" />)}</div>
@@ -29,11 +29,11 @@ const side = [
     ))}
   </div>
 
-  <h2>Production work</h2>
+  <h2 class="sign-h">Production work</h2>
   <p class="eyebrow">Delta Electronics · 2022 – present</p>
   <div class="work">
     {work.map((w, i) => (
-      <article class="card w">
+      <article class="card ticket-card w" id={w.id}>
         <div class="w-head">
           <span class="idx mono">{String(i + 1).padStart(2, '0')}</span>
           <div class="w-title">
@@ -50,9 +50,9 @@ const side = [
     ))}
   </div>
 
-  <h2>Earlier</h2>
+  <h2 class="sign-h">Earlier</h2>
   <p class="eyebrow">Mirle Automation · 2021 – 2022</p>
-  <div class="card w" style="margin-top:18px">
+  <div class="card ticket-card w" style="margin-top:18px">
     <h3>OCR & invoice-automation computer vision</h3>
     <p class="ctx">Owned an OCR pipeline from data annotation and model training to production integration, and deployed a
        full-stack computer-vision application for invoice data extraction and workflow automation.</p>
@@ -61,12 +61,14 @@ const side = [
 </Base>
 
 <style>
-  .side { background: linear-gradient(120deg, rgba(56,189,248,.09), rgba(167,139,250,.08)), var(--card); }
+  .side { background: linear-gradient(120deg, rgba(255,209,92,.09), rgba(255,122,89,.07)), var(--card); }
   .live { font-size: .72rem; color: var(--ok); }
   .side h3 { margin-top: 6px; }
   .work { display: grid; gap: 16px; margin-top: 18px; }
+  .w[id] { scroll-margin-top: 84px; }
+  .w[id]:target { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
   .w-head { display: flex; gap: 14px; align-items: flex-start; }
-  .idx { color: var(--accent); font-size: .85rem; padding-top: 3px; }
+  .idx { color: var(--bg); background: var(--accent); font-size: .85rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; margin-top: 2px; }
   .w-title h3 { margin: 0; font-size: 1.12rem; }
   .meta { font-size: .74rem; color: var(--muted); }
   .st { color: var(--ok); }

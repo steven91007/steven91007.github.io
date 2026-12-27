@@ -1,0 +1,15 @@
+---
+// Stamp icons for the park pass: ticket, checkered flag, gondola, boat, gate, horse (spec §5).
+import type { Stamp } from '../../data/rides';
+interface Props { kind: Stamp }
+const { kind } = Astro.props;
+const paths: Record<Stamp, string> = {
+  ticket: '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M15 8v8" stroke-dasharray="2 2"/>',
+  flag: '<path d="M5 21V4h14v9H5"/><path d="M5 4h3.5v3H5zM12 4h3.5v3H12zM8.5 7H12v3H8.5zM15.5 7H19v3h-3.5zM5 10h3.5v3H5zM12 10h3.5v3H12z" fill="currentColor" stroke="none"/>',
+  gondola: '<path d="M12 2v5"/><rect x="6" y="7" width="12" height="11" rx="3"/><path d="M6 12h12"/>',
+  boat: '<path d="M3 14h18l-3 5H6z"/><path d="M12 14V4l6 7h-6"/>',
+  gate: '<path d="M5 21V9M19 21v-6"/><path d="M5 11 20 5"/><circle cx="5" cy="11" r="1.6" fill="currentColor"/>',
+  horse: '<path d="M8 21v-6l-3-3 4-6 3 1 4-3v5l3 3-2 2-3-1v8"/>',
+};
+---
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={paths[kind]} />

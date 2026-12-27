@@ -2,8 +2,8 @@
 // Fonts are self-hosted (no request to Google, see Impressum › Datenschutz).
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
-interface Props { title: string; description?: string; wide?: boolean }
-const { title, wide = false, description = 'Chi-Yi (Amo) Hsu — AI engineer building production LLM agents, evaluation and MLOps.' } = Astro.props;
+interface Props { title: string; description?: string; wide?: boolean; home?: boolean }
+const { title, wide = false, home = false, description = 'Chi-Yi (Amo) Hsu — AI engineer building production LLM agents, evaluation and MLOps.' } = Astro.props;
 const nav = [
   { href: '/', label: 'Home' },
   { href: '/projects/', label: 'Projects' },
@@ -17,7 +17,7 @@ const path = Astro.url.pathname;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#070b12" />
+    <meta name="theme-color" content="#10172f" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
   </head>
@@ -32,7 +32,7 @@ const path = Astro.url.pathname;
         </nav>
       </div>
     </header>
-    <main class:list={["wrap", { wide }]}><slot /></main>
+    <main class:list={[home ? "home" : "wrap", { wide }]}><slot /></main>
     <footer class="wrap">
       <span class="mono">© {new Date().getFullYear()} Chi-Yi Hsu</span>
       <span class="foot-links">
@@ -46,8 +46,9 @@ const path = Astro.url.pathname;
 
 <style is:global>
   :root {
-    --bg: #070b12; --fg: #e6edf6; --muted: #8b9bb0; --accent: #38bdf8; --accent-2: #a78bfa; --ok: #34d399;
-    --line: rgba(148, 163, 184, .16); --card: rgba(14, 21, 33, .78); --card-solid: #0e1521;
+    /* park palette (docs/specs/3d-skill-park.md §2): deep navy, warm white, bright yellow, mint */
+    --bg: #10172f; --fg: #fff4da; --muted: #bcbdd6; --accent: #ffd15c; --accent-2: #ff7a59; --ok: #66e3c4;
+    --line: rgba(255, 244, 218, .14); --card: rgba(24, 33, 74, .8); --card-solid: #18214a;
     --mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
     color-scheme: dark;
   }
@@ -59,32 +60,33 @@ const path = Astro.url.pathname;
   /* tech backdrop: fine grid fading out from the top + two soft glows */
   .bg-grid, .bg-glow { position: fixed; inset: 0; pointer-events: none; z-index: -1; }
   .bg-grid { background-image:
-      linear-gradient(rgba(56, 189, 248, .07) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(56, 189, 248, .07) 1px, transparent 1px);
+      linear-gradient(rgba(255, 209, 92, .045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 209, 92, .045) 1px, transparent 1px);
     background-size: 44px 44px;
     mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 75%);
     -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 75%); }
   .bg-glow { background:
-      radial-gradient(600px 380px at 12% -6%, rgba(56, 189, 248, .18), transparent 70%),
-      radial-gradient(560px 420px at 92% 8%, rgba(167, 139, 250, .16), transparent 70%),
-      radial-gradient(700px 500px at 50% 110%, rgba(52, 211, 153, .06), transparent 70%); }
+      radial-gradient(640px 400px at 12% -6%, rgba(120, 92, 220, .24), transparent 70%),
+      radial-gradient(560px 420px at 92% 8%, rgba(255, 122, 89, .12), transparent 70%),
+      radial-gradient(700px 500px at 50% 110%, rgba(102, 227, 196, .06), transparent 70%); }
 
   .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
   .wrap.wide { max-width: 1180px; }
   .mono { font-family: var(--mono); }
 
   .site-head { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-               background: rgba(7, 11, 18, .62); border-bottom: 1px solid var(--line); }
+               background: rgba(16, 23, 47, .82); border-bottom: 1px solid var(--line); }
   .head-row { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; padding-bottom: 14px; gap: 16px; flex-wrap: wrap; }
-  .brand { font-family: var(--mono); font-weight: 600; color: var(--fg); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+  .brand { font-family: var(--mono); font-weight: 600; color: var(--fg); text-decoration: none; display: flex; white-space: nowrap; align-items: center; gap: 8px; }
   .brand-dim { color: var(--muted); }
   .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); animation: blinkDot 2.4s ease-in-out infinite; }
   nav { display: flex; gap: 6px; }
   nav a { color: var(--muted); text-decoration: none; font-size: .92rem; padding: 4px 12px; border-radius: 999px; border: 1px solid transparent; transition: .2s; }
   nav a:hover { color: var(--fg); border-color: var(--line); }
-  nav a[aria-current='page'] { color: var(--accent); border-color: rgba(56, 189, 248, .35); background: rgba(56, 189, 248, .08); }
+  nav a[aria-current='page'] { color: var(--accent); border-color: rgba(255, 209, 92, .4); background: rgba(255, 209, 92, .08); }
 
   main { padding-top: 36px; }
+  main.home { padding-top: 0; }
   a { color: var(--accent); }
   h1 { font-size: clamp(1.9rem, 4.6vw, 2.9rem); line-height: 1.15; letter-spacing: -.02em; margin: 8px 0 14px; font-weight: 800; }
   h2 { font-size: 1.35rem; margin: 56px 0 6px; letter-spacing: -.01em; }
@@ -93,24 +95,36 @@ const path = Astro.url.pathname;
   .eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0; }
   .eyebrow::before { content: '// '; color: var(--muted); }
   .muted { color: var(--muted); }
-  .lead { font-size: 1.1rem; color: #c3cfdd; max-width: 62ch; }
+  .lead { font-size: 1.1rem; color: #e9e0c8; max-width: 62ch; }
 
   .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 18px; }
   .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px;
           transition: border-color .25s, transform .25s, box-shadow .25s; }
   a.card { display: block; text-decoration: none; color: inherit; }
-  a.card:hover, .card.hover:hover { border-color: rgba(56, 189, 248, .45); transform: translateY(-2px);
-                                     box-shadow: 0 10px 40px -12px rgba(56, 189, 248, .35); }
+  a.card:hover, .card.hover:hover { border-color: rgba(255, 209, 92, .55); transform: translateY(-2px);
+                                     box-shadow: 0 10px 40px -12px rgba(255, 209, 92, .3); }
+  /* park ticket: punched side notches and a perforated stub line */
+  .ticket-card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px;
+                 -webkit-mask: radial-gradient(circle 9px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+                               radial-gradient(circle 9px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+                 mask: radial-gradient(circle 9px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+                       radial-gradient(circle 9px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat; }
+  .ticket-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); opacity: .85; }
+  /* signpost headings */
+  .sign-h { display: flex; align-items: center; gap: 10px; }
+  .sign-h::before { content: ''; flex: none; width: 22px; height: 16px; background: var(--accent);
+                    clip-path: polygon(0 0, 70% 0, 100% 50%, 70% 100%, 0 100%); }
   .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
   .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
   .tags > span:not(.tt):not(.metric) { font-family: var(--mono); font-size: 0.72rem; border: 1px solid var(--line); border-radius: 6px; padding: 1px 8px; color: var(--muted); background: rgba(255,255,255,.02); }
   .metric { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: .76rem; color: var(--ok);
-            background: rgba(52, 211, 153, .08); border: 1px solid rgba(52, 211, 153, .22); border-radius: 6px; padding: 2px 8px; }
+            background: rgba(102, 227, 196, .08); border: 1px solid rgba(102, 227, 196, .25); border-radius: 6px; padding: 2px 8px; }
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 10px; font-weight: 600; font-size: .92rem;
          text-decoration: none; border: 1px solid var(--line); color: var(--fg); background: rgba(255,255,255,.03); transition: .2s; }
   .btn:hover { border-color: var(--accent); }
-  .btn.primary { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #06101c; border: 0; }
+  .btn:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .btn.primary { background: var(--accent); color: var(--bg); border: 0; }
   .btn.primary:hover { filter: brightness(1.1); }
 
   footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-top: 1px solid var(--line);
@@ -119,6 +133,8 @@ const path = Astro.url.pathname;
   footer a { color: var(--muted); text-decoration: none; }
   footer a:hover { color: var(--accent); }
 
+  @media (max-width: 420px) { nav { gap: 2px; } nav a { padding: 4px 9px; } .head-row { gap: 8px; } }
+  @media (max-width: 360px) { .head-row { flex-wrap: nowrap; } .brand { font-size: .9rem; } nav a { padding: 4px 6px; font-size: .85rem; } }
   @keyframes blinkDot { 50% { opacity: .35; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
