@@ -1,108 +1,70 @@
 ---
 import Base from '../layouts/Base.astro';
 import { work } from '../data/profile';
-import TechStack from '../components/TechStack.astro';
-import TechTag from '../components/TechTag.astro';
+import { rides, skillItems, workById, projectHref } from '../data/rides';
+import Park from '../components/park/Park.astro';
+// The first screen is the park; below it only what a reader needs to go further. Details live on /projects/ and /about/.
 const stats = [
-  { n: '6 yrs', l: 'industry AI engineering' },
-  { n: '200+', l: 'engineers use Amo’s QA document AI' },
-  { n: '30 → 5 min', l: 'review time per QA document' },
-  { n: '89.5 → 99%', l: 'agent delivery-status accuracy' },
+  { n: '6 yrs', l: 'industry AI' },
+  { n: '200+', l: 'document AI users' },
+  { n: '30 → 5 min', l: 'per QA review' },
+  { n: '89.5 → 99%', l: 'agent accuracy' },
 ];
-const focus = [
-  { k: '01', t: 'LLM agents', d: 'Multi-step agents with tool calling, business rules kept in code, and human review where a person must decide.' },
-  { k: '02', t: 'Evaluation', d: 'Labelled test sets, regression replay and release checks for non-deterministic systems.' },
-  { k: '03', t: 'MLOps & delivery', d: 'Containerised Python services, CI/CD with approval-gated releases, on-prem and air-gapped deployment.' },
-  { k: '04', t: 'Vision & document AI', d: 'Detection, OCR and VLM-based extraction, from data labelling to production.' },
-];
-const featured = work.slice(0, 3);
 ---
-<Base title="Chi-Yi (Amo) Hsu — AI Engineer">
-  <section class="hero">
-    <div class="avatar-wrap">
-      <img class="avatar" src="/home-photo.jpg" width="640" height="800" alt="Portrait of Chi-Yi (Amo) Hsu" />
+<Base wide home title="Chi-Yi (Amo) Hsu — AI Engineer">
+  <Park />
+
+  <div class="wrap wide">
+    <section class="stats" aria-label="Selected results">
+      {stats.map((s) => <div class="stat"><div class="stat-n">{s.n}</div><div class="stat-l">{s.l}</div></div>)}
+    </section>
+
+    <h2 class="sign-h" id="skills">Skills</h2>
+    <div class="skills">
+      {rides.map((r) => (
+        <article class="skill" id={`skill-${r.num}`}>
+          <h3><span class="num mono">{r.num}</span>{r.group}</h3>
+          <p>{skillItems(r.group).join(' · ')}</p>
+          <p class="cases">
+            {r.cases.map((c) => <a href={projectHref(c.workId)}>{workById(c.workId).title}</a>)}
+            {r.id === 'carousel' && <a href={projectHref('document-qa')}>{workById('document-qa').title}</a>}
+          </p>
+        </article>
+      ))}
     </div>
-    <div>
-      <p class="eyebrow">Senior AI Engineer · LLM agents · Evaluation · MLOps</p>
-      <h1>Chi-Yi (Amo) Hsu<br /><span class="grad">builds AI systems people rely on every day.</span></h1>
-      <p class="lead">
-        Amo is a Senior AI Engineer at Delta Electronics with six years of industry experience. Amo takes LLM agents,
-        document AI and computer-vision models from first prototype to production — and keeps owning them afterwards,
-        through maintenance and incident response. The people who use these systems are engineers and procurement staff
-        in Germany, the Netherlands and Asia.
-      </p>
-      <div class="cta">
-        <a class="btn primary" href="/projects/">View projects →</a>
-        <a class="btn" href="https://linkedin.com/in/chi-yi-hsu">LinkedIn</a>
-        <a class="btn" href="https://github.com/steven91007">GitHub</a>
-      </div>
+    <p><a class="back" href="#park">↑ Back to park</a></p>
+
+    <h2 class="sign-h">Projects</h2>
+    <div class="work">
+      <a class="ticket-card row" href="/projects/ai-powered-order-automation-platform/"><strong>AI-Powered Order Automation Platform</strong><span class="metric">live demo ▶</span></a>
+      {work.map((w) => <a class="ticket-card row" href={projectHref(w.id)}><strong>{w.title}</strong><span class="metric">{w.metrics[0]}</span></a>)}
     </div>
-  </section>
 
-  <section class="stats">
-    {stats.map((s) => <div class="stat"><div class="stat-n">{s.n}</div><div class="stat-l">{s.l}</div></div>)}
-  </section>
-
-  <h2>Tech stack</h2>
-  <p class="eyebrow">tools in daily production use</p>
-  <TechStack />
-
-  <h2>What Amo works on</h2>
-  <p class="eyebrow">focus areas</p>
-  <div class="cards">
-    {focus.map((f) => <div class="card hover"><span class="k mono">{f.k}</span><h3>{f.t}</h3><p>{f.d}</p></div>)}
+    <div class="cta">
+      <a class="btn primary" href="https://linkedin.com/in/chi-yi-hsu">LinkedIn</a>
+      <a class="btn" href="https://github.com/steven91007">GitHub</a>
+      <a class="btn" href="/about/">About</a>
+    </div>
   </div>
-
-  <h2>Selected production work</h2>
-  <p class="eyebrow">live systems at Delta Electronics</p>
-  <div class="cards">
-    {featured.map((w) => (
-      <a class="card" href="/projects/">
-        <h3>{w.title}</h3>
-        <p>{w.context}</p>
-        <div class="tags">{w.metrics.slice(0, 2).map((m) => <span class="metric">▲ {m}</span>)}</div>
-        <div class="tags">{w.stack.slice(0, 5).map((t) => <TechTag name={t} size="chip" />)}</div>
-      </a>
-    ))}
-  </div>
-
-  <h2>Featured side project</h2>
-  <p class="eyebrow">interactive demo</p>
-  <a class="card feature" href="/projects/ai-powered-order-automation-platform/">
-    <div>
-      <h3>AI-Powered Order Automation Platform</h3>
-      <p>An LLM agent that reads a raw LINE group chat and writes every real order to Google Sheets — two-pass
-         extraction, verified writes, traced end to end. Watch the full pipeline replay in the browser.</p>
-      <div class="tags">{['Python', 'DSPy', 'OpenAI', 'Langfuse', 'Google Sheets API', 'LINE Messaging API'].map((t) => <TechTag name={t} size="chip" />)}</div>
-    </div>
-    <span class="go mono">run demo ▶</span>
-  </a>
 </Base>
 
 <style>
-  .hero { display: grid; grid-template-columns: 240px 1fr; gap: 36px; align-items: center; padding: 20px 0 8px; }
-  .avatar-wrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  /* same frame as the about photo */
-  .avatar { width: 240px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 18px; padding: 3px;
-            background: linear-gradient(140deg, var(--accent), var(--accent-2) 55%, var(--ok));
-            box-shadow: 0 20px 60px -18px rgba(56,189,248,.55); }
-  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-top: 44px; border: 1px solid var(--line);
-           border-radius: 14px; overflow: hidden; background: var(--line); }
-  .stat { background: var(--card-solid); padding: 18px 18px; }
-  .stat-n { font-family: var(--mono); font-size: 1.45rem; font-weight: 600; background: linear-gradient(90deg, var(--accent), var(--accent-2));
-            -webkit-background-clip: text; background-clip: text; color: transparent; white-space: nowrap; }
-  .stat-l { color: var(--muted); font-size: .85rem; line-height: 1.4; margin-top: 2px; }
-  .k { font-size: .75rem; color: var(--accent); }
-  .card .k + h3 { margin-top: 6px; }
-  .feature { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-top: 18px;
-             background: linear-gradient(120deg, rgba(56,189,248,.09), rgba(167,139,250,.08)), var(--card); }
-  .go { color: var(--accent); white-space: nowrap; font-size: .9rem; }
-  @media (max-width: 760px) {
-    .hero { grid-template-columns: 1fr; gap: 22px; text-align: left; }
-    .avatar-wrap { align-items: flex-start; }
-    .avatar { width: min(260px, 70vw); }
-    .stats { grid-template-columns: 1fr 1fr; }
-    .feature { flex-direction: column; align-items: flex-start; }
-  }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
+  .stat-n { font-family: var(--mono); font-size: 1.6rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
+  .stat-l { color: var(--muted); font-size: .9rem; }
+  .skills { display: grid; gap: 24px 32px; grid-template-columns: repeat(3, 1fr); margin-top: 18px; }
+  .skill, #skills { scroll-margin-top: 80px; }
+  .skill h3 { margin: 0; font-size: 1.05rem; }
+  .skill .num { color: var(--accent); margin-right: 10px; }
+  .skill p { margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
+  .cases { display: flex; flex-direction: column; align-items: flex-start; }
+  .cases a, .back { display: inline-flex; align-items: center; min-height: 32px; text-decoration: none; }
+  .back { min-height: 44px; }
+  .work { display: grid; gap: 10px; margin-top: 18px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; padding-block: 14px; color: var(--fg); text-decoration: none; }
+  .row:hover { border-color: var(--accent); }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 40px; }
+  .cta .btn { min-height: 44px; }
+  @media (max-width: 900px) { .skills { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .stats { grid-template-columns: 1fr 1fr; } .skills { grid-template-columns: 1fr; } .stat-n { font-size: 1.25rem; } }
 </style>

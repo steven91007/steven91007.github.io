@@ -35,11 +35,11 @@ const methods = skills.filter((s) => ['Evaluation', 'Computer vision'].includes(
     Computer and Communication Engineering from National Kaohsiung University of Science and Technology.
   </p>
 
-  <h2>Experience</h2>
+  <h2 class="sign-h">Experience</h2>
   <ol class="timeline">
     {experience.map((e) => (
       <li>
-        <span class="node"></span>
+        <span class="node" aria-hidden="true"></span>
         <div class="tl-head"><strong>{e.role}</strong> · {e.org}</div>
         <div class="meta mono">{e.period} · {e.place}</div>
         <p>{e.text}</p>
@@ -48,27 +48,27 @@ const methods = skills.filter((s) => ['Evaluation', 'Computer vision'].includes(
   </ol>
   <p><a href="/projects/">See the projects behind this →</a></p>
 
-  <h2>Tech stack</h2>
+  <h2 class="sign-h">Tech stack</h2>
   <p class="eyebrow">tools</p>
   <TechStack />
 
-  <h2>Methods</h2>
+  <h2 class="sign-h">Methods</h2>
   <p class="eyebrow">how Amo makes AI reliable</p>
   <div class="cards skills">
     {methods.map((s) => (
-      <div class="card">
+      <div class="card ticket-card">
         <h3 class="mono">{s.group}</h3>
         <div class="tags">{s.items.map((i) => <span>{i}</span>)}</div>
       </div>
     ))}
   </div>
 
-  <h2>Education & certifications</h2>
+  <h2 class="sign-h">Education & certifications</h2>
   <div class="cards">
     {education.map((e) => (
-      <div class="card"><h3>{e.degree}</h3><p>{e.school}</p><p class="mono meta">{e.period}</p></div>
+      <div class="card ticket-card"><h3>{e.degree}</h3><p>{e.school}</p><p class="mono meta">{e.period}</p></div>
     ))}
-    <div class="card">
+    <div class="card ticket-card">
       <h3>Certifications</h3>
       {certifications.map((c) => <p>{c}</p>)}
       <h3 style="margin-top:12px">Languages</h3>
@@ -76,7 +76,7 @@ const methods = skills.filter((s) => ['Evaluation', 'Computer vision'].includes(
     </div>
   </div>
 
-  <h2>Contact</h2>
+  <h2 class="sign-h">Contact</h2>
   <p>The quickest way to reach Amo is on <a href="https://linkedin.com/in/chi-yi-hsu">LinkedIn</a>.
      Code lives on <a href="https://github.com/steven91007">GitHub</a>.</p>
 </Base>
@@ -85,12 +85,12 @@ const methods = skills.filter((s) => ['Evaluation', 'Computer vision'].includes(
   .intro { display: grid; grid-template-columns: 240px 1fr; gap: 36px; align-items: center; }
   .photo { width: 240px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 18px; padding: 3px;
            background: linear-gradient(140deg, var(--accent), var(--accent-2) 55%, var(--ok));
-           box-shadow: 0 20px 60px -18px rgba(56,189,248,.55); }
-  .timeline { list-style: none; padding: 0 0 0 22px; margin: 18px 0 0; border-left: 1px solid rgba(56,189,248,.3); }
+           box-shadow: 0 20px 60px -18px rgba(255,209,92,.35); }
+  .timeline { list-style: none; padding: 0 0 0 22px; margin: 18px 0 0; border-left: 1px solid rgba(255,209,92,.35); }
   .timeline li { position: relative; padding: 0 0 22px 8px; }
   .timeline .node { position: absolute; left: -29px; top: 7px; width: 13px; height: 13px; border-radius: 50%;
-                    background: var(--bg); border: 2px solid var(--accent); box-shadow: 0 0 12px rgba(56,189,248,.6); }
-  .timeline p { margin: 6px 0 0; color: #c3cfdd; }
+                    background: var(--bg); border: 2px solid var(--accent); box-shadow: 0 0 12px rgba(255,209,92,.6); }
+  .timeline p { margin: 6px 0 0; color: #e9e0c8; }
   .meta { font-size: .76rem; color: var(--muted); }
   .skills h3 { font-size: .9rem; color: var(--accent); }
   @media (max-width: 600px) {

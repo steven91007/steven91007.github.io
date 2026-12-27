@@ -4,6 +4,7 @@
 // Internal code names are left out on purpose.
 
 export type Work = {
+  id: string;         // stable anchor on /projects/ (#id), shared with the park tickets (src/data/rides.ts)
   title: string;
   period: string;
   status: 'Production' | 'In production (phase 1)';
@@ -17,6 +18,7 @@ export type Work = {
 // Stacks follow the Notion CV bullets of each card (DT1–3, MC1–7, PS1–4, VI1–5, WR1).
 export const work: Work[] = [
   {
+    id: 'procurement-mail',
     title: 'Procurement Mail Agent',
     period: '2025 – present',
     status: 'Production',
@@ -27,6 +29,7 @@ export const work: Work[] = [
     methods: ['tool calling', 'agent orchestration', 'LLM evaluation'],
   },
   {
+    id: 'document-qa',
     title: 'Document AI for QA Sign-off',
     period: '2025 – present',
     status: 'In production (phase 1)',
@@ -37,6 +40,7 @@ export const work: Work[] = [
     methods: ['VLM extraction', 'LLM-as-a-judge', 'embedding search', 'human-in-the-loop'],
   },
   {
+    id: 'production-ai',
     title: 'Production AI Services & MLOps',
     period: '2022 – present',
     status: 'Production',
@@ -47,6 +51,7 @@ export const work: Work[] = [
     methods: ['structured outputs', 'rule fallback', 'code review', 'on-prem / air-gapped'],
   },
   {
+    id: 'industrial-vision',
     title: 'Industrial Vision Inspection & ML Tooling',
     period: '2023 – present',
     status: 'Production',
@@ -57,6 +62,7 @@ export const work: Work[] = [
     methods: ['LoRA fine-tuning', 'error analysis', 'AI pre-labelling', 'human review'],
   },
   {
+    id: 'workflow-automation',
     title: 'AI-Enabled Workflow Automation',
     period: '2022 – present',
     status: 'Production',

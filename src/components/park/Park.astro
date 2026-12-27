@@ -1,0 +1,620 @@
+---
+// Amo's AI Park (spec: docs/specs/3d-skill-park.md). All text lives in this HTML; the canvas never carries the only copy.
+// Gameplay, timing, stamps and focus are handled by the script below, so the static fallback plays the same way.
+import { rides, skillItems, workById, projectHref } from '../../data/rides';
+import { staticAnchors, STATIC_SIZES } from './layout';
+import StaticPark from './StaticPark.astro';
+import Stamp from './Stamp.astro';
+
+const anchors = { wide: staticAnchors('wide'), tall: staticAnchors('tall') };
+const signStyle = (id: string) => {
+  const [wx, wy] = anchors.wide[id as keyof typeof anchors.wide], [tx, ty] = anchors.tall[id as keyof typeof anchors.wide];
+  return `--wx:${((wx / STATIC_SIZES.wide[0]) * 100).toFixed(2)}%;--wy:${((wy / STATIC_SIZES.wide[1]) * 100).toFixed(2)}%;--tx:${((tx / STATIC_SIZES.tall[0]) * 100).toFixed(2)}%;--ty:${((ty / STATIC_SIZES.tall[1]) * 100).toFixed(2)}%`;
+};
+---
+<section id="park" class="park no-js" aria-labelledby="park-title" data-static-wide={JSON.stringify(anchors.wide)} data-static-tall={JSON.stringify(anchors.tall)}
+         data-sizes={JSON.stringify(STATIC_SIZES)}>
+  <script is:inline>document.getElementById('park').classList.replace('no-js', 'js');</script>
+  <div class="stage-wrap">
+    <header class="park-id">
+      <h1>Chi-Yi (Amo) Hsu</h1>
+      <p>Senior AI Engineer</p>
+      <h2 id="park-title" class="sr-only">Amo’s AI Park</h2>
+    </header>
+    <div class="park-ctl js-only">
+      <button type="button" class="pbtn" data-pause aria-label="Pause motion" title="Pause motion">⏸</button>
+      <div class="pass">
+        <button type="button" class="pbtn pass-btn" data-pass aria-expanded="false" aria-controls="pass-pop">
+          <span class="pass-ic" aria-hidden="true">🎟</span><span class="sr-only">Park pass </span><span data-pass-text>0 / 6</span>
+        </button>
+        <div class="pass-pop" id="pass-pop" hidden>
+          <p class="pass-h" data-pass-h>0 / 6 rides tried</p>
+          <ul>
+            {rides.map((r) => (
+              <li><button type="button" class="stamp-btn" data-pass-ride={r.id}>
+                <span class="stamp"><Stamp kind={r.stamp} /></span>
+                <span class="stamp-l"><span class="mono">{r.num}</span> {r.name}<span class="stamp-st" data-stamp-st={r.id}>not tried yet</span></span>
+              </button></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="stage" data-stage>
+      <StaticPark />
+      <canvas data-canvas aria-hidden="true"></canvas>
+      <div class="signs" data-signs>
+        {rides.map((r) => (
+          <a class="sign" href={`#skill-${r.num}`} data-ride={r.id} style={signStyle(r.id)}>
+            <span class="sign-num mono">{r.num}</span><span class="sign-g">{r.group}</span>
+            <span class="sign-pv"><strong>{r.name}</strong><span>{r.examples.join(' · ')}</span></span>
+            <span class="sign-done" data-sign-done={r.id} hidden>✓<span class="sr-only"> tried</span></span>
+          </a>
+        ))}
+      </div>
+      <p class="park-go"><span class="js-only">Pick a ride</span><a href="/projects/">View projects</a><a href="#skills">Skills list ↓</a></p>
+      <p class="caption" data-caption aria-hidden="true"></p>
+      <p class="loading js-only" data-loading>Loading…</p>
+    </div>
+
+    <aside class="ticket js-only" data-ticket hidden aria-label="Ride ticket">
+      {rides.map((r) => (
+        <article class="tk" data-tk={r.id} hidden aria-labelledby={`tk-h-${r.id}`}>
+          <header class="tk-head">
+            <span class="tk-num mono" aria-hidden="true">{r.num}</span>
+            <h3 id={`tk-h-${r.id}`} tabindex="-1">{r.name} <span class="tk-g">· {r.group}</span></h3>
+            <button type="button" class="tk-x" data-close aria-label="Close ticket and go back to the park">✕</button>
+          </header>
+          <p class="tk-q">{r.question}</p>
+          <div class="tk-play">
+            {r.actions.map((a) => a.toggle
+              ? <button type="button" class="tbtn toggle" data-act={a.id} aria-pressed="false">{a.label}</button>
+              : <button type="button" class="tbtn" data-act={a.id}>{a.label}</button>)}
+          </div>
+          <div class="tk-result">
+            <span class="ill mono">Illustration</span>
+            <p class="tk-status" data-status>{r.idle}</p>
+            <dl class="tk-rows" data-rows hidden></dl>
+          </div>
+          <section class="tk-prod">
+            {r.cases.map((c, i) => (
+              <div class="tk-case" data-case={i} hidden={i > 0}>
+                <p class="tk-work"><span class="ok-dot" aria-hidden="true"></span>{workById(c.workId).title}<span class="st"> · {workById(c.workId).status}</span></p>
+                {c.metric && <p class="tk-metric"><strong>{c.metric.value}</strong> <span class="measures">{c.metric.measures}</span></p>}
+                <p>{c.text}</p>
+              </div>
+            ))}
+            {r.extra?.map((e) => <p class="tk-extra"><a href={e.href}>{e.label}</a></p>)}
+          </section>
+          <div class="tk-tags">
+            {skillItems(r.group).map((t) => <span class="tag-plain">{t}</span>)}
+          </div>
+          <footer class="tk-foot">
+            <a class="tbtn primary" data-project href={projectHref(r.cases[0].workId)}
+               data-hrefs={JSON.stringify(r.cases.map((c) => projectHref(c.workId)))}>View project ↗</a>
+            <button type="button" class="tbtn" data-next>Next →</button>
+          </footer>
+        </article>
+      ))}
+    </aside>
+  </div>
+
+  <nav class="legend" aria-label="Rides by skill">
+    {rides.map((r) => (
+      <a class="lg" href={`#skill-${r.num}`} data-legend={r.id}><span class="mono">{r.num}</span> {r.group}<span class="lg-done" data-legend-done={r.id} hidden> ✓<span class="sr-only"> tried</span></span></a>
+    ))}
+  </nav>
+  <p class="sr-only" aria-live="polite" data-live></p>
+</section>
+
+<style is:global>
+  .park { --p-bg: #10172f; --p-fg: #fff4da; --p-sel: #ffd15c; --p-ok: #66e3c4; }
+  .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .park.no-js .js-only { display: none !important; }
+  /* the park fills the first screen; name and controls float over the sky */
+  .park-id { position: absolute; left: clamp(16px, 3vw, 40px); top: 18px; z-index: 3; pointer-events: none; text-shadow: 0 2px 12px #10172f; }
+  .park-id h1 { margin: 0; font-size: clamp(1.25rem, 2.6vw, 2rem); line-height: 1.1; }
+  .park-id p { margin: 4px 0 0; font-size: .92rem; color: #e9e0c8; }
+  .park-ctl { position: absolute; right: clamp(16px, 3vw, 40px); top: 16px; z-index: 6; display: flex; gap: 8px; }
+  .park-go { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 3; margin: 0; display: flex; align-items: center; gap: 4px; white-space: nowrap;
+             background: var(--p-bg); border-radius: 12px; padding: 0 14px; font-size: .88rem; }
+  .park-go a { color: var(--p-sel); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 10px; font-weight: 600; }
+  .park.has-ticket .park-go { display: none; }
+  .pbtn, .tbtn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+                 padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(255, 244, 218, .28); background: #18214a; color: var(--p-fg);
+                 font: 600 .9rem/1.2 inherit; font-family: inherit; cursor: pointer; text-decoration: none; }
+  .pbtn:hover, .tbtn:hover { border-color: var(--p-sel); }
+  .pbtn[aria-pressed='true'] { background: var(--p-sel); color: var(--p-bg); border-color: var(--p-sel); }
+  .park :focus-visible { outline: 3px solid var(--p-sel); outline-offset: 2px; }
+  .pass { position: relative; }
+  .pass-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 6; width: min(320px, 90vw); background: var(--p-bg);
+              border: 1px solid var(--p-sel); border-radius: 12px; padding: 10px; box-shadow: 0 18px 40px -12px #000; }
+  .pass-h { margin: 2px 4px 8px; font-weight: 700; }
+  .pass-pop ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .stamp-btn { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; text-align: left; background: transparent;
+               border: 1px solid transparent; border-radius: 8px; color: var(--p-fg); font: inherit; font-size: .9rem; padding: 4px 6px; cursor: pointer; }
+  .stamp-btn:hover { border-color: rgba(255, 244, 218, .25); }
+  .stamp { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; border: 2px dashed rgba(255, 244, 218, .3); color: rgba(255, 244, 218, .35); }
+  .stamp svg { width: 20px; height: 20px; }
+  .got .stamp { border-style: solid; border-color: var(--p-ok); color: var(--p-ok); background: rgba(102, 227, 196, .12); transform: rotate(-8deg); }
+  .stamp-l { display: flex; flex-direction: column; line-height: 1.3; }
+  .stamp-st { font-size: .78rem; color: var(--muted); }
+  .got .stamp-st { color: var(--p-ok); }
+
+  .stage-wrap { position: relative; }
+  .stage { position: relative; height: calc(100svh - 63px); min-height: 440px; overflow: hidden;
+           background: radial-gradient(120% 90% at 50% 0%, #3a2f7a 0%, #241f55 38%, #141a3c 72%, #10172f 100%);
+           }
+  .park.no-js .stage { height: auto; min-height: 0; aspect-ratio: 1440 / 836; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .5s; }
+  .park.is-3d .stage canvas { opacity: 1; }
+  .park.is-3d .sp { visibility: hidden; }
+  .loading { position: absolute; left: 12px; bottom: 10px; margin: 0; font-size: .8rem; color: var(--p-fg); background: rgba(16, 23, 47, .85); padding: 4px 10px; border-radius: 8px; }
+  .park.is-3d .loading, .park.is-static .loading { display: none; }
+  .park.is-static [data-pause] { display: none; } /* nothing moves in the static park */
+
+  /* signs: solid plates positioned over the 3D anchors */
+  .signs { position: absolute; inset: 0; pointer-events: none; }
+  .sign { position: absolute; left: var(--wx); top: var(--wy); transform: translate(-50%, -100%); pointer-events: auto; z-index: 2;
+          display: grid; grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 0; min-height: 44px; min-width: 44px; padding: 6px 12px;
+          background: var(--p-bg); color: var(--p-fg); border: 2px solid rgba(255, 244, 218, .75); border-radius: 10px; text-decoration: none;
+          box-shadow: 0 6px 18px -6px rgba(0, 0, 0, .7); white-space: nowrap; font-size: .9rem; font-weight: 700; line-height: 1.2; }
+  .park.js .sign { left: 0; top: 0; transform: translate(var(--x, -999px), var(--y, -999px)) translate(-50%, -100%); }
+  .sign::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 2px; height: 7px; background: rgba(255, 244, 218, .75); }
+  .sign-num { color: var(--p-sel); }
+  .sign-pv { display: none; grid-column: 1 / -1; font-weight: 500; font-size: .8rem; color: #d9d2bd; padding-top: 3px; }
+  .sign-pv strong { display: block; color: var(--p-fg); }
+  .sign:hover, .sign:focus-visible, .sign.preview { border-color: var(--p-sel); z-index: 4; }
+  .sign:hover .sign-pv, .sign:focus-visible .sign-pv, .sign.preview .sign-pv { display: block; }
+  .sign.sel { border-color: var(--p-sel); background: var(--p-sel); color: var(--p-bg); }
+  .sign.sel .sign-num { color: var(--p-bg); }
+  .sign.off { visibility: hidden; }
+  .sign-done, .lg-done { color: var(--p-ok); }
+  .sign-done { position: absolute; right: -8px; top: -10px; background: var(--p-bg); border: 2px solid var(--p-ok); border-radius: 50%; width: 22px; height: 22px; display: grid; place-items: center; font-size: .75rem; }
+  .sign-done[hidden], .lg-done[hidden] { display: none; }
+  .park.compact .sign-g { display: none; }
+  .park.compact .sign { grid-template-columns: auto; padding: 6px 10px; }
+  .park.compact .sign:hover .sign-pv, .park.compact .sign:focus-visible .sign-pv, .park.compact .sign.preview .sign-pv { display: none; }
+
+  .caption { display: none; }
+
+  /* legend: number + full skill name, never truncated */
+  .legend { display: none; flex-wrap: wrap; gap: 8px; margin: 10px 16px 0; }
+  .park.compact:not(.has-ticket) .legend, .park.no-js .legend { display: flex; }
+  .sign-num { display: none; }
+  .park.compact .sign-num, .park.no-js .sign-num { display: inline; }
+  .park.no-js .sign-num { margin-right: 6px; }
+  .lg { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; text-decoration: none;
+        background: #18214a; color: var(--p-fg); border: 1px solid rgba(255, 244, 218, .2); font-size: .88rem; font-weight: 600; }
+  .lg .mono { color: var(--p-sel); }
+  .lg:hover, .lg.sel { border-color: var(--p-sel); }
+  .lg.sel { background: var(--p-sel); color: var(--p-bg); } .lg.sel .mono { color: var(--p-bg); }
+
+  /* ticket */
+  .ticket { position: absolute; top: 72px; right: clamp(16px, 3vw, 40px); max-height: calc(100% - 88px); width: 340px; z-index: 5; overflow-y: auto; overscroll-behavior: contain;
+            background: var(--p-bg); color: var(--p-fg); border: 2px solid var(--p-sel); border-radius: 18px;
+            box-shadow: -18px 0 40px -18px rgba(0, 0, 0, .8); }
+  .ticket[hidden] { display: none; }
+  .tk { padding: 16px 18px 18px; }
+  .tk-head { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; }
+  .tk-num { font-size: 1.4rem; font-weight: 700; color: var(--p-sel); line-height: 1.2; }
+  .tk-head h3 { margin: 0; font-size: 1.1rem; line-height: 1.3; outline: none; }
+  .tk-head h3:focus-visible { outline: 3px solid var(--p-sel); }
+  .tk-g { color: #d9d2bd; font-weight: 500; }
+  .tk-x { width: 44px; height: 44px; border-radius: 10px; border: 1px solid rgba(255, 244, 218, .28); background: transparent; color: var(--p-fg); font-size: 1rem; cursor: pointer; margin: -6px -6px 0 0; }
+  .tk-x:hover { border-color: var(--p-sel); }
+  .tk-q { margin: 10px 0; font-size: .95rem; }
+  .tk-play { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tbtn.primary, .tk-play .tbtn:not(.toggle) { background: var(--p-sel); color: var(--p-bg); border-color: var(--p-sel); }
+  .tk-play .tbtn:not(.toggle):hover { filter: brightness(1.08); }
+  .tbtn.toggle[aria-pressed='true'] { background: #5a1f2a; border-color: #ff8a8a; }
+  .tbtn.toggle[aria-pressed='true']::before { content: '●'; color: #ff8a8a; }
+  .tbtn[aria-disabled='true'] { opacity: .55; cursor: wait; }
+  .tbtn.ran { box-shadow: inset 0 0 0 2px var(--p-bg), 0 0 0 2px var(--p-sel); }
+  .tk-result { position: relative; margin-top: 12px; padding: 12px; border-radius: 12px; background: #18214a; border: 1px dashed rgba(255, 244, 218, .28); }
+  .ill { position: absolute; top: -9px; right: 10px; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; background: var(--p-bg); padding: 0 6px; color: #d9d2bd; }
+  .tk-status { margin: 0; font-size: .92rem; }
+  .tk-status.done::before { content: '✓ '; color: var(--p-ok); font-weight: 700; }
+  .tk-rows { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 10px 0 0; font-size: .84rem; }
+  .tk-rows dt { color: #d9d2bd; } .tk-rows dd { margin: 0; font-family: var(--mono); }
+  .tk-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .tag-plain { font-family: var(--mono); font-size: .74rem; border: 1px solid rgba(255, 244, 218, .25); border-radius: 6px; padding: 3px 8px; color: #e9e0c8; }
+  .tk-prod { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(255, 244, 218, .3); }
+  .tk-prod h4 { margin: 0 0 6px; font-size: .95rem; display: flex; align-items: center; gap: 8px; }
+  .ok-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--p-ok); box-shadow: 0 0 8px var(--p-ok); }
+  .tk-case p { margin: 0 0 8px; font-size: .9rem; }
+  .tk-result[hidden] { display: none; }
+  .tk-metric strong { font-family: var(--mono); font-size: 1.15rem; color: var(--p-ok); }
+  .tk-work { font-weight: 700; } .tk-work .ok-dot { display: inline-block; margin-right: 8px; } .tk-work .st { color: var(--p-ok); font-weight: 400; font-size: .78rem; }
+  .tk-metric { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+  .measures { font-size: .8rem; color: #d9d2bd; }
+  .tk-extra { margin: 4px 0 0; font-size: .88rem; } .tk-extra a { color: var(--p-sel); }
+  .park .tk-foot { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin-top: 16px; padding: 0; border: 0; }
+
+  @media (max-width: 959.98px) {
+    .sign { left: var(--tx); top: var(--ty); }
+    .park.no-js .stage { aspect-ratio: 390 / 780; }
+    .park.has-ticket .stage { height: 48svh; min-height: 230px; }
+    .park.has-ticket .park-id { display: none; }
+    .park-ctl { right: 12px; top: 12px; }
+    .park-id { left: 16px; top: 16px; }
+    .park.has-ticket .sign:not(.sel) { visibility: hidden; }
+    .ticket { position: static; width: auto; max-height: none; margin: 10px 12px 0; border-radius: 14px; box-shadow: none; overflow: visible; }
+    .caption { display: block; position: absolute; left: 8px; right: 8px; bottom: 8px; margin: 0; padding: 8px 10px; border-radius: 10px;
+               background: rgba(16, 23, 47, .92); color: var(--p-fg); font-size: .85rem; line-height: 1.35; border: 1px solid rgba(255, 244, 218, .2); }
+    .caption:empty { display: none; }
+    @media (min-height: 700px) { .caption { display: none; } } /* the ticket's own result is on screen */
+    .sign { font-size: .84rem; padding: 5px 9px; }
+  }
+  @media (max-width: 360px) { .park-id h1 { font-size: 1rem; } .park-id p { font-size: .8rem; } .park-ctl { gap: 4px; } .park-ctl .pbtn { padding: 8px 10px; } }
+</style>
+
+<script>
+  import { rides, type RideId } from '../../data/rides';
+  import type { Layout } from './layout';
+  import type { Park } from './scene';
+
+  const root = document.getElementById('park')!;
+  const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = root) => el.querySelector(s) as T;
+  const $$ = <T extends Element = HTMLElement>(s: string, el: ParentNode = root) => Array.from(el.querySelectorAll(s)) as T[];
+  const stage = $('[data-stage]'), canvas = $<HTMLCanvasElement>('[data-canvas]'), ticket = $('[data-ticket]');
+  const live = $('[data-live]'), caption = $('[data-caption]');
+  const signs = Object.fromEntries($$<HTMLAnchorElement>('.sign').map((a) => [a.dataset.ride, a])) as Record<RideId, HTMLAnchorElement>;
+  const legend = Object.fromEntries($$<HTMLAnchorElement>('[data-legend]').map((a) => [a.dataset.legend, a])) as Record<RideId, HTMLAnchorElement>;
+  const tickets = Object.fromEntries($$('[data-tk]').map((a) => [a.dataset.tk, a])) as Record<RideId, HTMLElement>;
+  const byId = Object.fromEntries(rides.map((r) => [r.id, r])) as Record<RideId, (typeof rides)[number]>;
+  const order = rides.map((r) => r.id);
+
+  const mqWide = matchMedia('(min-width: 960px)');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const layout = (): Layout => (mqWide.matches ? 'wide' : 'tall');
+  const TICKET_W = 340;
+
+  // ------------------------------------------------------------ pass (session only; memory if storage is blocked)
+  const KEY = 'amo-park-v1';
+  const store = (() => { try { sessionStorage.setItem('__p', '1'); sessionStorage.removeItem('__p'); return sessionStorage; } catch { return null; } })();
+  const saved = (() => { try { return JSON.parse(store?.getItem(KEY) ?? 'null'); } catch { return null; } })() as { stamps: RideId[]; celebrated: boolean } | null;
+  const pass = { stamps: new Set<RideId>(saved?.stamps ?? []), celebrated: saved?.celebrated ?? false };
+  const save = () => { try { store?.setItem(KEY, JSON.stringify({ stamps: [...pass.stamps], celebrated: pass.celebrated })); } catch { /* memory only */ } };
+
+  // ------------------------------------------------------------ state
+  let park: Park | null = null;
+  let mode: 'loading' | '3d' | 'static' = 'loading';
+  let current: RideId | null = null;
+  let opener: HTMLElement | null = null;
+  let paused = reduce.matches;
+  let run: { id: RideId; timer: number; done: () => void } | null = null;
+  let towerState: 'idle' | 'rising' | 'awaiting' | 'dropping' | 'released' = 'idle';
+  let offline = false;
+  let compactCheck = 0;
+
+  const announce = (t: string) => { live.textContent = ''; requestAnimationFrame(() => (live.textContent = t)); };
+  const tk = (id: RideId) => tickets[id];
+
+  function setStatus(id: RideId, text: string, done = false, rows?: [string, string][]) {
+    const t = tk(id);
+    const st = $('[data-status]', t);
+    st.textContent = text; st.classList.toggle('done', done);
+    st.parentElement!.hidden = !text;
+    const dl = $('[data-rows]', t);
+    if (rows) { dl.innerHTML = ''; for (const [k, v] of rows) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dl.append(dt, dd); } }
+    dl.hidden = !rows;
+    if (id === current) caption.textContent = text;
+  }
+  function showCase(id: RideId, i: number) {
+    const t = tk(id);
+    $$('[data-case]', t).forEach((c) => (c.hidden = Number(c.dataset.case) !== i));
+    const a = $<HTMLAnchorElement>('[data-project]', t);
+    const hrefs = JSON.parse(a.dataset.hrefs!) as string[];
+    a.href = hrefs[i] ?? hrefs[0];
+  }
+  function resetTicket(id: RideId) {
+    const r = byId[id];
+    setStatus(id, r.idle);
+    showCase(id, 0);
+    $$('.tbtn[data-act]', tk(id)).forEach((b) => { b.classList.remove('ran'); b.removeAttribute('aria-disabled'); });
+    if (id === 'tower') $('[data-act="approve"]', tk(id)).textContent = 'Approve release';
+  }
+
+  // ------------------------------------------------------------ stamps
+  function renderPass() {
+    const n = pass.stamps.size, full = n === rides.length;
+    $('[data-pass-text]').textContent = full ? 'Full · 6 / 6' : `${n} / 6`;
+    $('[data-pass-h]').textContent = full ? 'Full park pass · 6 / 6' : `${n} / 6 rides tried`;
+    for (const r of rides) {
+      const got = pass.stamps.has(r.id);
+      $(`[data-pass-ride="${r.id}"]`).classList.toggle('got', got);
+      $(`[data-stamp-st="${r.id}"]`).textContent = got ? `✓ ${r.stampLabel} stamp` : 'not tried yet';
+      $(`[data-sign-done="${r.id}"]`).hidden = !got;
+      $(`[data-legend-done="${r.id}"]`).hidden = !got;
+    }
+  }
+  function stamp(id: RideId) {
+    if (pass.stamps.has(id)) return;
+    pass.stamps.add(id);
+    let msg = `${byId[id].stampLabel} stamp added. ${pass.stamps.size} / 6 rides tried.`;
+    if (pass.stamps.size === rides.length && !pass.celebrated) {
+      pass.celebrated = true;
+      msg = 'Full park pass · 6 / 6. Every ride tried.';
+      park?.celebrate();
+    }
+    save(); renderPass(); announce(msg);
+  }
+
+  // ------------------------------------------------------------ runs
+  function cancelRun() { if (run) { clearTimeout(run.timer); run = null; } }
+  function start(id: RideId, seconds: number, done: () => void) {
+    cancelRun();
+    if (seconds <= 0) { done(); return; }
+    const r = { id, timer: 0, done: () => { clearTimeout(r.timer); if (run === r) run = null; done(); } };
+    r.timer = window.setTimeout(r.done, seconds * 1000);
+    run = r;
+  }
+
+  function towerArm() {
+    towerState = 'rising';
+    const btn = $('[data-act="approve"]', tk('tower'));
+    btn.textContent = 'Approve release';
+    btn.setAttribute('aria-disabled', 'true');
+    setStatus('tower', 'Up to staging…');
+    const d = park ? park.towerArm() : 0;
+    start('tower', d, () => {
+      towerState = 'awaiting';
+      btn.removeAttribute('aria-disabled');
+      setStatus('tower', 'Awaiting approval');
+      if (current === 'tower') announce('Release Tower: awaiting approval at Staging.');
+    });
+  }
+  function towerApprove() {
+    if (towerState === 'released') { towerArm(); return; }
+    if (towerState !== 'awaiting') return;
+    towerState = 'dropping';
+    const res = byId.tower.results.approve;
+    setStatus('tower', res.now);
+    announce(res.now);
+    const d = park ? park.towerApprove() : 0;
+    start('tower', d, () => {
+      towerState = 'released';
+      setStatus('tower', res.done, true, res.rows);
+      $('[data-act="approve"]', tk('tower')).textContent = 'Replay release';
+      announce(res.done);
+      stamp('tower');
+    });
+  }
+
+  function act(id: RideId, actionId: string, btn: HTMLElement) {
+    if (btn.getAttribute('aria-disabled') === 'true') return;
+    if (id === 'tower') { towerApprove(); return; }
+    const r = byId[id];
+    const action = r.actions.find((a) => a.id === actionId)!;
+    if (action.toggle) {
+      offline = !offline;
+      btn.setAttribute('aria-pressed', String(offline));
+      park?.setOffline(offline);
+      const t = offline ? 'Model offline. Send again.' : 'Model online.';
+      setStatus(id, t); announce(t);
+      return;
+    }
+    const key = id === 'rapids' && offline ? 'send-offline' : actionId;
+    const res = r.results[key];
+    $$('.tbtn[data-act]', tk(id)).forEach((b) => b.classList.toggle('ran', b === btn));
+    setStatus(id, res.now);
+    announce(res.now);
+    const d = park ? park.act(id, actionId, key === 'send-offline' ? 'offline' : undefined) : 0;
+    start(id, d, () => {
+      setStatus(id, res.done, true, res.rows);
+      if (res.caseIndex !== undefined) showCase(id, res.caseIndex);
+      announce(res.done);
+      stamp(id);
+    });
+  }
+
+  // ------------------------------------------------------------ select / close
+  function markSelected() {
+    for (const id of order) { signs[id].classList.toggle('sel', id === current); legend[id].classList.toggle('sel', id === current); }
+    if (current) legend[current].setAttribute('aria-current', 'true'); else for (const id of order) legend[id].removeAttribute('aria-current');
+    for (const id of order) if (id !== current) legend[id].removeAttribute('aria-current');
+    $$('.sp-ride').forEach((g) => g.classList.toggle('on', g.getAttribute('data-ride') === current));
+  }
+  function select(id: RideId, from?: HTMLElement | null) {
+    closePass();
+    if (from) opener = from;
+    if (current === id) { focusTitle(id); return; }
+    cancelRun();
+    if (current) { park?.reset(current); if (current === 'tower') towerState = 'idle'; }
+    current = id;
+    for (const k of order) tickets[k].hidden = k !== id;
+    ticket.hidden = false;
+    root.classList.add('has-ticket');
+    resetTicket(id);
+    caption.textContent = byId[id].idle;
+    markSelected();
+    park?.setInsetRight(mqWide.matches ? TICKET_W + 12 : 0);
+    park?.select(id);
+    if (id === 'tower') towerArm();
+    placeSigns();
+    try { history.replaceState({ ...(history.state ?? {}), parkRide: id }, ''); } catch { /* ignore */ }
+    if (!mqWide.matches) {
+      const head = document.querySelector('.site-head') as HTMLElement | null;
+      const y = stage.getBoundingClientRect().top + scrollY - (head?.offsetHeight ?? 0) - 8;
+      scrollTo({ top: y, behavior: paused || reduce.matches ? 'auto' : 'smooth' });
+    }
+    focusTitle(id);
+  }
+  function focusTitle(id: RideId) { $<HTMLElement>(`#tk-h-${id}`).focus({ preventScroll: true }); }
+  function close() {
+    if (!current) return;
+    const id = current;
+    cancelRun();
+    park?.reset(id);
+    towerState = 'idle';
+    current = null;
+    ticket.hidden = true;
+    root.classList.remove('has-ticket');
+    caption.textContent = '';
+    markSelected();
+    park?.setInsetRight(0);
+    park?.select(null);
+    placeSigns();
+    try { history.replaceState({ ...(history.state ?? {}), parkRide: null }, ''); } catch { /* ignore */ }
+    const back = signs[id];
+    root.classList.remove('compact'); // re-checked once the camera is back
+    opener = null;
+    back.classList.remove('off'); // the overview shows every sign; don't wait for the camera to get there
+    back.focus();
+  }
+  function next() {
+    if (!current) return;
+    const n = order[(order.indexOf(current) + 1) % order.length];
+    select(n, signs[n]);
+  }
+
+  // ------------------------------------------------------------ signs
+  let lastAnchors: Record<RideId, [number, number]> | null = null;
+  function staticAnchors(): Record<RideId, [number, number]> {
+    const l = layout();
+    const a = JSON.parse(root.dataset[l === 'wide' ? 'staticWide' : 'staticTall']!) as Record<RideId, [number, number]>;
+    const [vw, vh] = (JSON.parse(root.dataset.sizes!) as Record<Layout, [number, number]>)[l];
+    const W = stage.clientWidth, H = stage.clientHeight, s = Math.min(W / vw, H / vh);
+    const ox = (W - vw * s) / 2, oy = (H - vh * s) / 2;
+    return Object.fromEntries(order.map((id) => [id, [ox + a[id][0] * s, oy + a[id][1] * s]])) as Record<RideId, [number, number]>;
+  }
+  function placeSigns(pos?: Record<RideId, [number, number]>) {
+    if (pos) lastAnchors = pos;
+    const p = mode === '3d' && lastAnchors ? lastAnchors : staticAnchors();
+    const W = stage.clientWidth, H = stage.clientHeight;
+    const limit = current && mqWide.matches ? W - TICKET_W - 20 : W;
+    for (const id of order) {
+      const [x, y] = p[id];
+      const s = signs[id];
+      s.style.setProperty('--x', `${Math.round(Math.min(Math.max(x, 30), W - 30))}px`);
+      s.style.setProperty('--y', `${Math.round(Math.min(Math.max(y, 52), H - 4))}px`);
+      s.classList.toggle('off', x < 24 || x > limit - 24 || y < 24 || y > H + 20);
+    }
+    cancelAnimationFrame(compactCheck);
+    compactCheck = requestAnimationFrame(checkCompact);
+  }
+  /** keep full skill names where they fit; fall back to numbers + the legend when signs collide (never truncate) */
+  function checkCompact() {
+    root.classList.remove('compact');
+    const boxes = order.filter((id) => !signs[id].classList.contains('off')).map((id) => signs[id].getBoundingClientRect());
+    const st = stage.getBoundingClientRect();
+    let clash = boxes.some((b) => b.left < st.left - 1 || b.right > st.right + 1);
+    for (let i = 0; i < boxes.length && !clash; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      if (a.left < b.right + 4 && b.left < a.right + 4 && a.top < b.bottom + 4 && b.top < a.bottom + 4) { clash = true; break; }
+    }
+    root.classList.toggle('compact', clash);
+  }
+
+  // ------------------------------------------------------------ pause
+  const pauseBtn = $<HTMLButtonElement>('[data-pause]');
+  function setPaused(p: boolean) {
+    paused = p;
+    pauseBtn.textContent = p ? '▶' : '⏸';
+    pauseBtn.title = p ? 'Resume motion' : 'Pause motion';
+    pauseBtn.setAttribute('aria-label', pauseBtn.title);
+    if (p && run) run.done();     // a running action shows its result at once (and stamps); a waiting tower keeps waiting
+    park?.setPaused(p);
+  }
+
+  // ------------------------------------------------------------ passport popover
+  const passBtn = $<HTMLButtonElement>('[data-pass]'), passPop = $('#pass-pop');
+  function closePass() { if (!passPop.hidden) { passPop.hidden = true; passBtn.setAttribute('aria-expanded', 'false'); } }
+  passBtn.addEventListener('click', () => {
+    const open = passPop.hidden;
+    passPop.hidden = !open; passBtn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      const firstUntried = rides.find((r) => !pass.stamps.has(r.id))?.id ?? rides[0].id;
+      $<HTMLButtonElement>(`[data-pass-ride="${firstUntried}"]`).focus();
+    }
+  });
+  $$<HTMLButtonElement>('[data-pass-ride]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.passRide as RideId; closePass(); select(id, legend[id]); }));
+  document.addEventListener('click', (e) => { if (!passPop.hidden && !(e.target as Element).closest('.pass')) closePass(); });
+
+  // ------------------------------------------------------------ wiring
+  for (const id of order) {
+    const s = signs[id], l = legend[id];
+    s.setAttribute('role', 'button');
+    s.setAttribute('aria-label', `${byId[id].num} ${byId[id].group}: ${byId[id].name}. Open ticket`);
+    l.setAttribute('role', 'button');
+    for (const el of [s, l]) {
+      el.addEventListener('click', (e) => { e.preventDefault(); select(id, el); });
+      el.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); select(id, el); } });
+    }
+    s.addEventListener('mouseenter', () => park?.setHover(id));
+    s.addEventListener('mouseleave', () => park?.setHover(null));
+    s.addEventListener('focus', () => { park?.setHover(id); $$('.sp-ride').forEach((g) => g.classList.toggle('on', g.getAttribute('data-ride') === id || g.getAttribute('data-ride') === current)); });
+    s.addEventListener('blur', () => { park?.setHover(null); markSelected(); });
+    const t = tickets[id];
+    $$<HTMLButtonElement>('[data-act]', t).forEach((b) => b.addEventListener('click', () => act(id, b.dataset.act!, b)));
+    $('[data-close]', t).addEventListener('click', close);
+    $('[data-next]', t).addEventListener('click', next);
+  }
+  // the static park can be clicked too
+  $$('.sp-ride').forEach((g) => { (g as SVGGElement).style.cursor = 'pointer'; g.addEventListener('click', () => select(g.getAttribute('data-ride') as RideId, signs[g.getAttribute('data-ride') as RideId])); });
+  pauseBtn.addEventListener('click', () => setPaused(!paused));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!passPop.hidden) { closePass(); passBtn.focus(); return; }
+    if (current) { e.preventDefault(); close(); }
+  });
+
+  // ------------------------------------------------------------ 3D or static
+  function webgl() {
+    if (new URLSearchParams(location.search).get('park') === 'static') return false;
+    try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
+  }
+  function useStatic() {
+    mode = 'static';
+    root.classList.remove('is-3d'); root.classList.add('is-static');
+    park?.dispose(); park = null;
+    placeSigns();
+  }
+  async function load3d() {
+    try {
+      const { createPark } = await import('./scene');
+      park = createPark(canvas, {
+        onPick: (id) => select(id, signs[id]),
+        onHover: (id) => { park?.setHover(id); for (const k of order) signs[k].classList.toggle('preview', k === id); },
+        onAnchors: (pos) => { if (mode === '3d') placeSigns(pos); else lastAnchors = pos; },
+      }, { coarse });
+      park.setLayout(layout());
+      park.setInsetRight(current && mqWide.matches ? TICKET_W + 12 : 0);
+      park.setPaused(paused);
+      park.resize(stage.clientWidth, stage.clientHeight);
+      mode = '3d';
+      if (current) {
+        park.select(current);
+        if (current === 'tower' && towerState !== 'idle') {
+          // the ticket was opened before the 3D scene arrived: put the car where the ticket says it is
+          park.towerArm(); park.finish('tower');
+          if (towerState === 'released') { park.towerApprove(); park.finish('tower'); }
+        }
+      }
+      root.classList.add('is-3d');
+      placeSigns();
+      canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); useStatic(); });
+      if (new URLSearchParams(location.search).has('debug')) (window as unknown as { __park: Park }).__park = park;
+    } catch (err) {
+      console.warn('3D park unavailable, showing the static park.', err);
+      useStatic();
+    }
+  }
+
+  new ResizeObserver(() => { park?.resize(stage.clientWidth, stage.clientHeight); placeSigns(); }).observe(stage);
+  mqWide.addEventListener('change', () => { park?.setInsetRight(current && mqWide.matches ? TICKET_W + 12 : 0); park?.setLayout(layout()); placeSigns(); });
+  let inView = true;
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; park?.setActive(inView && !document.hidden); }).observe(stage);
+  document.addEventListener('visibilitychange', () => park?.setActive(inView && !document.hidden));
+
+  renderPass();
+  setPaused(paused);
+  placeSigns();
+  if (webgl()) load3d(); else useStatic();
+  // back from a project page without the back/forward cache: reopen the same ticket (stamps come from the session)
+  const back = (history.state as { parkRide?: RideId } | null)?.parkRide;
+  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (back && byId[back] && nav?.type === 'back_forward') select(back, signs[back]); // every other visit starts with the whole park
+</script>
